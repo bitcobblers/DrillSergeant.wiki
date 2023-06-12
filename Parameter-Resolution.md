@@ -7,7 +7,7 @@ When executing a behavior `DrillSergeant` will keep track of two state variable:
 
 Internally these are stored as an `IDictionary<string, object?>` and are automatically converted if necessary.
 
-## `dynamic` by Default
+# `dynamic` by Default
 
 By default, both context and input are treated as dynamics.  This eliminates the need to add generic types to the `Behavior` instance or define types ahead of time for tracking this data.
 
@@ -34,7 +34,7 @@ Given("My Step", (Context context) => context.value = "some value") // Intellise
 
 This is useful when defining a common context that's used between many steps but not tied to any specific behavior.
 
-### Technical Details
+## Technical Details
 Internally, when `DrillSergeant` resolves the parameters for a step call it checks to see if either `input` or `context` are defined as custom (i.e. not `object`) types.  If it detects this it will automatically serialize the parameter and then deserialize it onto a new instance of the requested type.  Behind the scenes this is done using `Newtonsoft.Json`.  At the end of execution, any changes that are to the parameter are reflected back to the originals.
 
 Keep in mind:
