@@ -37,7 +37,7 @@ public Behavior MyBehavior()
 }
 ```
 
-## Given/When/Then/And/But Steps
+## Given/When/Then Steps
 ### Equivalent: Predefined steps in the `GWT` namespace.
 ### Example:
 ```
