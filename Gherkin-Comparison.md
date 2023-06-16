@@ -66,7 +66,7 @@ public Behavior MyBehavior()
 }
 ```
 
-## Scenario Outline/Schenario Template
+## Scenario Outline/Scenario Template
 ### Equivalent: Any attribute compatible with `[Theory]` data. (e.g. `[InlineData]`, `[MemberData]`, etc...).
 ### Example:
 ```
