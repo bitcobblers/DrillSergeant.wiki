@@ -5,7 +5,7 @@
 ## Feature
 ### Equivalent: Regular class.
 ### Example:
-```
+```CSharp
 public class MyFeature
 {
     // Define behaviors here...
@@ -15,7 +15,7 @@ public class MyFeature
 ## Rule
 ### Equivalent: Subclass
 ### Example
-```
+```CSharp
 public class MyFeature
 {
     public class MyRule : MyFeature
@@ -28,7 +28,7 @@ public class MyFeature
 ## Example (Scenario)
 ### Equivalent: `[Behavior]`
 ### Example:
-```
+```CSharp
 [Behavior]
 public Behavior MyBehavior()
 {
@@ -40,7 +40,7 @@ public Behavior MyBehavior()
 ## Given/When/Then Steps
 ### Equivalent: Predefined steps in the `GWT` namespace.
 ### Example:
-```
+```CSharp
 return new Behavior()
     .Given("Step 1", (c,i) => {})
     .When("Step 2", (c,i) => {})
@@ -50,7 +50,7 @@ return new Behavior()
 ## Background
 ### Equivalent: Behavior builder method `Background()`.
 ### Example:
-```
+```CSharp
 public Behavior SetupBehavior => new Behavior();
 
 [Behavior]
@@ -69,7 +69,7 @@ public Behavior MyBehavior()
 ## Scenario Outline/Scenario Template
 ### Equivalent: Any attribute compatible with `[Theory]` data. (e.g. `[InlineData]`, `[MemberData]`, etc...).
 ### Example:
-```
+```CSharp
 [Behavior]
 [InlineData(1,2)]
 [InlineData(2,3)]
