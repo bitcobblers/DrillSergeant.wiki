@@ -14,18 +14,18 @@ In order to more closely align with Gherkin syntax a number of `Behavior` extens
 
 Because `DrillSergeant` has no opinion on the verbs themselves it is possible to create steps with an entirely different set of verbs (e.g. Arrange/Act/Assert aka AAA).  It is also possible to mix different verbs within a single behavior.  For example:
 
-```
+```CSharp
 new Behavior(input)
     .Given("Step1", () => {})
     .AddStep(new MyCustomStep())
-    .Assert("Assertion Step", () => {}); // <-- Example only.  There are no AAA extensions in the base library.
+    .Assert("Assertion Step", () => {});
 ```
 
 # Handler Resolution
 
 When executing an individual step, `DrillSergeant` needs to determine which method within the instance to invoke.  This is done by scanning it for all methods named after the verb (optional `Async`) and picking the match with the most parameters with `async` being preferred.  For example:
 
-```
+```CSharp
 public class MyGivenStep : GivenStep
 {
     // Loses -- All other overloads have more parameters.
@@ -55,20 +55,40 @@ If `DrillSergeant` is unable to find any handlers matching the verb it will thro
 
 # Custom Verbs
 
-The above example uses the `GivenStep` from the `DrillSergeant.GWT` namespace as its base which automatically defines the verb as `Given`.  To create a custom verb, derive a class from either `VerbStep` or `LambdaStep` and pass the desired verb into the constructor.
+DrillSergeant has two verb collections built-in:
+* Given/When/Then/And/But (`DrillSergeant.GWT`)
+* Arrange/Act/Assert (`DrillSergeant.AAA`)
 
-```
+To create a custom verb, derive a class from either `VerbStep` or `LambdaStep` and pass the desired verb into the constructor.
+
+```CSharp
 public class AssertStep : VerbStep
 {
-    public AssertStep() : base("Assert")
+    public AssertStep()
     {
     }
+
+    public AssertStep(string? name)
+        : base(name)
+    {
+    }
+
+    public override string Verb => "Assert";
 }
 
-public class LambdaAssertStep : LambdaStep
+public class AssertLambdaStep : LambdaStep
 {
-    public LambdaAssertStep() : base("Assert")
+    public AssertStep()
     {
+        SetVerb("Assert");
+    }
+
+    public AssertLambdaStep(string? name)
+        : base(name)
+    {
+        SetVerb("Assert");
     }
 }
 ```
+
+Note: While it's possible to `override` the default implementation for `Verb` when deriving from `LambdaStep` it's best not to since it has it's own internal logic.
