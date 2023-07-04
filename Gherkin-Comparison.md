@@ -1,6 +1,6 @@
 # Introduction
 
-`DrillSergeant` loosely follows the Gherkin syntax for writing behavior tests.  The following lists common keywords and their `DrillSergeant` equivalent.
+DrillSergeant loosely follows the Gherkin syntax for writing behavior tests.  The following lists common keywords and their DrillSergeant equivalent.
 
 ## Feature
 ### Equivalent: Regular class.
