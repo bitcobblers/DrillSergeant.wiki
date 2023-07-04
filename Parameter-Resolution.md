@@ -1,6 +1,6 @@
 # Introduction
 
-When executing a behavior `DrillSergeant` will keep track of two state variable:
+When executing a behavior DrillSergeant will keep track of two state variable:
 
 1. Context -- A mutable bag of properties that can be used to cache state between steps.
 2. Input -- An immutable bag of properties that holds the input parameters for the current test.
@@ -19,7 +19,7 @@ Given("My Step", context => context.Value = "some value")
 
 The downside to this approach however is there are no safeguards to ensure that `context.Value` stored the _expected_ type.  Nor to prevent typos (e.g., `context.value = "some value"`).
 
-For situations where this is needed, `DrillSergeant` allows you to opt into type safety.
+For situations where this is needed, DrillSergeant allows you to opt into type safety.
 
 For example lets say context is defined ahead of time as:
 ```CSharp
@@ -40,7 +40,7 @@ This is useful when defining a common context that's used between many steps but
 Note: Type safety is opt-in for either (or both) context and input.
 
 ## Technical Details
-Internally, when `DrillSergeant` resolves the parameters for a step call it checks to see if either `input` or `context` are defined as custom (i.e. not `object`) types.  If it detects this it will automatically instantiate a new instance of the type and attempt to map the public writable properties of it over.  At the end of execution, any changes that are to the parameter are reflected back to the originals.
+Internally, when DrillSergeant resolves the parameters for a step call it checks to see if either `input` or `context` are defined as custom (i.e. not `object`) types.  If it detects this it will automatically instantiate a new instance of the type and attempt to map the public writable properties of it over.  At the end of execution, any changes that are to the parameter are reflected back to the originals.
 
 Keep in mind:
 * A copy of the input is always passed to the handler and is never reflected back.  Attempts to update the input in a step will be lost in the next step.
@@ -51,7 +51,7 @@ Keep in mind:
 
 ## Caveats With `dynamic`
 
-Another thing to keep in mind when using `dynamic` is that it is not possible to call extension methods against them since the CLR has no way to differentiate between an instance method and an extension method.  This is a limitation of the CLR itself and not `DrillSergeant`.  When using 3rd party assertion libraries (e.g. `Shouldly` or `FluentAssertions`) you will need to cast any `dynamic`s to a type-safe object first.  Alternatively you can use the built-in assertion library in xunit since it does not rely on extension methods.
+Another thing to keep in mind when using `dynamic` is that it is not possible to call extension methods against them since the CLR has no way to differentiate between an instance method and an extension method.  This is a limitation of the CLR itself and not DrillSergeant.  When using 3rd party assertion libraries (e.g. `Shouldly` or `FluentAssertions`) you will need to cast any `dynamic`s to a type-safe object first.  Alternatively you can use the built-in assertion library in xunit since it does not rely on extension methods.
 
 For example (using `Shouldly`):
 
