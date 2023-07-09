@@ -13,6 +13,7 @@ classDiagram
         <<interface>>
         +string Verb
         +string Name
+        +bool ShouldSkip
         +Execute()
     }
 
@@ -23,6 +24,7 @@ classDiagram
     class LambdaStep {
         +SetVerb()
         +SetName()
+        +Skip()
         +Handle()
         +HandleAsync()
     }
@@ -76,9 +78,9 @@ public Behavior LoggedInUser() =>
         .Given(LogUserIn);
 
 [Behavior]
-public Behavior TestSomeBehavior()
+public void TestSomeBehavior()
 {
-    return new Behavior()
+    BehaviorBuilder.New()
         .Background(LoggedInUser())
         .Given(Step1)
         .When(Step2)
@@ -86,9 +88,9 @@ public Behavior TestSomeBehavior()
 }
 
 [Behavior]
-public Behavior TestSomeOtherBehavior()
+public void TestSomeOtherBehavior()
 {
-    return new Behavior()
+    BehaviorBuilder.New()
         .Background(LoggedInUser())
         .Given(OtherStep1)
         .When(OtherStep2)
