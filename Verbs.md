@@ -15,7 +15,7 @@ In order to more closely align with Gherkin syntax a number of `Behavior` extens
 Because DrillSergeant has no opinion on the verbs themselves it is possible to create steps with an entirely different set of verbs (e.g. Arrange/Act/Assert aka AAA).  It is also possible to mix different verbs within a single behavior.  For example:
 
 ```CSharp
-new Behavior(input)
+BehaviorBuilder.New(input)
     .Given("Step1", () => {})
     .AddStep(new MyCustomStep())
     .Assert("Assertion Step", () => {});
