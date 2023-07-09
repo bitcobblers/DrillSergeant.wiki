@@ -30,10 +30,10 @@ public class MyFeature
 ### Example:
 ```CSharp
 [Behavior]
-public Behavior MyBehavior()
+public void MyBehavior()
 {
     var input = new { };
-    return new Behavior(input);
+    BehaviorBuilder.New(input);
 }
 ```
 
@@ -41,7 +41,7 @@ public Behavior MyBehavior()
 ### Equivalent: Predefined steps in the `GWT` namespace.
 ### Example:
 ```CSharp
-return new Behavior()
+BehaviorBuilder.New()
     .Given("Step 1", (c,i) => {})
     .When("Step 2", (c,i) => {})
     .Then("Step 3", (c,i) => {});
@@ -54,11 +54,11 @@ return new Behavior()
 public Behavior SetupBehavior => new Behavior();
 
 [Behavior]
-public Behavior MyBehavior()
+public void MyBehavior()
 {
     var input = new {};
 
-    return new Behavior(input)
+    BehaviorBuilder.New(input)
         .Background(SetupBehavior)
         .Given("Step1", () => {})
         .When("Step2", () => {})
@@ -67,13 +67,13 @@ public Behavior MyBehavior()
 ```
 
 ## Scenario Outline/Scenario Template
-### Equivalent: Any attribute compatible with `[Theory]` data. (e.g. `[InlineData]`, `[MemberData]`, etc...).
+### Equivalent: Any attribute compatible with `[Theory]`/`[TestCaseSource]` data.
 ### Example:
 ```CSharp
 [Behavior]
 [InlineData(1,2)]
 [InlineData(2,3)]
-public Behavior MyBehavior(int a, int b)
+public void MyBehavior(int a, int b)
 {
     var input = new
     {
@@ -81,6 +81,6 @@ public Behavior MyBehavior(int a, int b)
         B = b
     };
 
-    return new Behavior(input);
+    BehaviorBuilder.New(input);
 }
 ```
