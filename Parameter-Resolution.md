@@ -46,12 +46,11 @@ Keep in mind:
 * A copy of the input is always passed to the handler and is never reflected back.  Attempts to update the input in a step will be lost in the next step.
 * A new instance of the converted type is created for every step and is _NOT_ reused between steps.
 * When reflecting back, all `public` instance properties are queried, not just the ones that were modified in the step.
-* Currently only classes with parameterless constructors are supported.  There are plans to add support for C# `record` types.
 * Because state is stored in a type-less dictionary.  There's nothing stopping two steps assigning different types of data to the same property.
 
 ## Caveats With `dynamic`
 
-Another thing to keep in mind when using `dynamic` is that it is not possible to call extension methods against them since the CLR has no way to differentiate between an instance method and an extension method.  This is a limitation of the CLR itself and not DrillSergeant.  When using 3rd party assertion libraries (e.g. `Shouldly` or `FluentAssertions`) you will need to cast any `dynamic`s to a type-safe object first.  Alternatively you can use the built-in assertion library in xunit since it does not rely on extension methods.
+Another thing to keep in mind when using `dynamic` is that it is not possible to call extension methods against them since the CLR has no way to differentiate between an instance method and an extension method.  This is a limitation of the CLR itself and not DrillSergeant.  When using 3rd party assertion libraries (e.g. `Shouldly` or `FluentAssertions`) you will need to cast any `dynamic`s to a type-safe object first.  Alternatively you can use the built-in assertion library since they do not use extension methods.
 
 For example (using `Shouldly`):
 
