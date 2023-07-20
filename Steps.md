@@ -67,6 +67,33 @@ var behavior =
         .Then(Step3);
 ```
 
+### Implicit Steps
+
+The `BehaviorBuilder` class has a `static` property `Current` which represents the current behavior being configured for the test.  This property represents the actual behavior that DrillSergeant will execute for the test and is thread-safe to access.  In addition to the extension methods that can be chained to build steps, there is also a `static` helper class which defines methods that operate on `BehaviorBuilder.Current` directly so that it is no longer necessary to reference it directly.  There are two ways to use this class:
+```CSharp
+[Behavior]
+public void MyBehavior()
+{
+    AAA.Arrange("Step 1", () => {} );
+    AAA.Act("Step 2", () => {} );
+    AAA.Assert("Step 3", () => {} );
+}
+```
+This can be simplified by using C#'s `using static` import to bring the `AAA` or `GWT` classes into global space:
+```CSharp
+using static DrillSergeant.AAA;
+
+// ...
+
+[Behavior]
+public void MyBehavior()
+{
+    Arrange("Step 1", () =>{} );
+    Act("Step2", () => {} );
+    Assert("Step 3", () =>{} );
+}
+```
+
 ### Background()
 
 Sometimes a several behaviors may need to share the same setup steps.  For example, let's say we need to test several behaviors on a website that all require a user to be logged in.  Rather than repeat the steps to collect credentials and login with each step we can store them in a background behavior and reference that instead.
@@ -80,7 +107,7 @@ public Behavior LoggedInUser() =>
 [Behavior]
 public void TestSomeBehavior()
 {
-    BehaviorBuilder.New()
+    BehaviorBuilder.Current
         .Background(LoggedInUser())
         .Given(Step1)
         .When(Step2)
@@ -90,7 +117,7 @@ public void TestSomeBehavior()
 [Behavior]
 public void TestSomeOtherBehavior()
 {
-    BehaviorBuilder.New()
+    BehaviorBuilder.Current
         .Background(LoggedInUser())
         .Given(OtherStep1)
         .When(OtherStep2)
