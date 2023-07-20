@@ -32,8 +32,8 @@ public class MyFeature
 [Behavior]
 public void MyBehavior()
 {
-    var input = new { };
-    BehaviorBuilder.New(input);
+    Given("Step 1", () => {});
+    // ...
 }
 ```
 
@@ -41,10 +41,9 @@ public void MyBehavior()
 ### Equivalent: Predefined steps in the `GWT` namespace.
 ### Example:
 ```CSharp
-BehaviorBuilder.New()
-    .Given("Step 1", (c,i) => {})
-    .When("Step 2", (c,i) => {})
-    .Then("Step 3", (c,i) => {});
+Given("Step 1", (c,i) => {});
+When("Step 2", (c,i) => {});
+Then("Step 3", (c,i) => {});
 ```
 
 ## Background
@@ -56,13 +55,9 @@ public Behavior SetupBehavior => new Behavior();
 [Behavior]
 public void MyBehavior()
 {
-    var input = new {};
-
-    BehaviorBuilder.New(input)
-        .Background(SetupBehavior)
-        .Given("Step1", () => {})
-        .When("Step2", () => {})
-        .Then("Step3", () => {});
+    BehaviorBuilder
+        .Current
+        .Background(SetupBehavior);
 }
 ```
 
@@ -75,12 +70,6 @@ public void MyBehavior()
 [InlineData(2,3)]
 public void MyBehavior(int a, int b)
 {
-    var input = new
-    {
-        A = a,
-        B = b
-    };
-
-    BehaviorBuilder.New(input);
+    Given("Step 1", (c,i) => c = i.a + i.b);
 }
 ```
