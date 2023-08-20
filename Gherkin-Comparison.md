@@ -32,7 +32,7 @@ public class MyFeature
 [Behavior]
 public void MyBehavior()
 {
-    Given("Step 1", () => {});
+    Given("Step 1", () => { /* Do stuff here */ });
     // ...
 }
 ```
@@ -41,9 +41,9 @@ public void MyBehavior()
 ### Equivalent: Predefined steps in the `GWT` namespace.
 ### Example:
 ```CSharp
-Given("Step 1", (c,i) => {});
-When("Step 2", (c,i) => {});
-Then("Step 3", (c,i) => {});
+Given("Step 1", () => { /* Given logic here */ });
+When("Step 2", () => { /* When logic here */ });
+Then("Step 3", () => { /* Then logic here */ });
 ```
 
 ## Background
@@ -70,6 +70,6 @@ public void MyBehavior()
 [InlineData(2,3)]
 public void MyBehavior(int a, int b)
 {
-    Given("Step 1", (c,i) => c = i.a + i.b);
+    var sum = Given("Step 1", () => a + b);
 }
 ```
