@@ -8,6 +8,7 @@ classDiagram
     IStep <|-- BaseStep
     BaseStep <|-- VerbStep
     BaseStep <|-- LambdaStep
+    LambdaStep <|-- LambdaStepOf_T
 
     class IStep {
         <<interface>>
@@ -27,6 +28,10 @@ classDiagram
         +Skip()
         +Handle()
         +HandleAsync()
+    }
+
+    class LambdaStepOf_T {
+        +SetResult()
     }
 ```
 
@@ -57,41 +62,31 @@ var behavior =
         .AddStep(Step3);  
 ```
 
-To make it easier to write behaviors and keep with Gherkin syntax, DrillSergeant comes with a number of extension methods for GWT and AAA steps.
-
-```CSharp
-var behavior =
-    new Behavior()
-        .Given(Step1)
-        .When(Step2)
-        .Then(Step3);
-```
-
 ### Implicit Steps
 
-The `BehaviorBuilder` class has a `static` property `Current` which represents the current behavior being configured for the test.  This property represents the actual behavior that DrillSergeant will execute for the test and is thread-safe to access.  In addition to the extension methods that can be chained to build steps, there is also a `static` helper class which defines methods that operate on `BehaviorBuilder.Current` directly so that it is no longer necessary to reference it directly.  There are two ways to use this class:
+The `BehaviorBuilder` class has a `static` property `Current` which represents the current behavior being configured for the test.  This property represents the actual behavior that DrillSergeant will execute for the test and is thread-safe to access.  In addition to the extension methods that can be chained to build steps, there is also a `static` helper class `StepBuilder` which defines methods that operate on `BehaviorBuilder.Current` directly so that it is no longer necessary to reference it directly.
+
 ```CSharp
-[Behavior]
-public void MyBehavior()
-{
-    AAA.Arrange("Step 1", () => {} );
-    AAA.Act("Step 2", () => {} );
-    AAA.Assert("Step 3", () => {} );
-}
+StepBuilder.Add("Given", "My Step", () => { });
 ```
+
+To make things easier, DrillSergeant comes with built-in verb groups for Given/When/Then and Arrange/Act/Assert:
+
+```CSharp
+AAA.Arrange("Step 1", () => {} );
+AAA.Act("Step 2", () => {} );
+AAA.Assert("Step 3", () => {} );
+```
+
 This can be simplified by using C#'s `using static` import to bring the `AAA` or `GWT` classes into global space:
 ```CSharp
 using static DrillSergeant.AAA;
 
 // ...
 
-[Behavior]
-public void MyBehavior()
-{
-    Arrange("Step 1", () =>{} );
-    Act("Step2", () => {} );
-    Assert("Step 3", () =>{} );
-}
+Arrange("Step 1", () =>{} );
+Act("Step2", () => {} );
+Assert("Step 3", () =>{} );
 ```
 
 ### Background()
@@ -99,38 +94,66 @@ public void MyBehavior()
 Sometimes a several behaviors may need to share the same setup steps.  For example, let's say we need to test several behaviors on a website that all require a user to be logged in.  Rather than repeat the steps to collect credentials and login with each step we can store them in a background behavior and reference that instead.
 
 ```CSharp
-public Behavior LoggedInUser() =>
-    new Behavior()
-        .Given(GetUserCredentials)
-        .Given(LogUserIn);
+public Behavior LoggedInUser()
+{
+    return BehaviorBuilder.Build(_ =>
+    {
+        Given(GetUserCredentials)
+        Given(LogUserIn);
+    }
+}
 
 [Behavior]
 public void TestSomeBehavior()
 {
     BehaviorBuilder.Current
-        .Background(LoggedInUser())
-        .Given(Step1)
-        .When(Step2)
-        .Then(Step3);
+        .Background(LoggedInUser());
+
+    Given(Step1)
+    When(Step2)
+    Then(Step3);
 }
 
 [Behavior]
 public void TestSomeOtherBehavior()
 {
     BehaviorBuilder.Current
-        .Background(LoggedInUser())
-        .Given(OtherStep1)
-        .When(OtherStep2)
-        .Then(OtherStep3);
+        .Background(LoggedInUser());
+        
+    Given(OtherStep1)
+    When(OtherStep2)
+    Then(OtherStep3);
 }
 
 ```
 
 Because background steps are enumerated and added to the parent behavior they have the ability to access the context and input for the test like any other step can.
 
+## Method Steps
+
+Method steps are the easiest to use.  Simply define your step as a regular function:
+
+```CSharp
+public void MyStep()
+{
+    // Step logic goes here.
+}
+
+public int AddValues(int a, int b)
+{
+    return a + b;
+}
+```
+
+If you need to pass parameters to a regular method step, be sure to wrap the method in an outer function first.
+
+```CSharp
+Given("My Step", () => AddValues(a,b));
+```
+
 ## Lambda Steps
 
-Lambda steps are the easiest to use.  The basic form to create one is:
+Lambda steps provide extra flexibility.  The basic form to create one is:
 
 ```CSharp
 public LambdaStep MyStep(/* parameters */) =>
@@ -152,7 +175,7 @@ Both the async and non-async variants have the same overrides.
 
 ### Note About Verbs
 
-When writing lambda steps it's preferred not to set the verb.  This is because the chaining extension methods (e.g., `Given`) will automatically override it to match the verb of the step.
+When writing lambda steps it's preferred not to set the verb.  This is because the extension methods (e.g., `Given`) will set it.
 
 ```CSharp
 var step = new LambdaStep("My Step").SetVerb("When");
