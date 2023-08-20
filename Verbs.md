@@ -8,22 +8,23 @@ When I take 1 down and pass it around
 Then I now have 98 bottles of beer on the wall
 ```
 
-Internally, DrillSergeant associates each step with a verb.  The core library does not assign any specific meaning to them however.  They are largely only used for reporting and handler lookups.  In fact, the only API call exposed directly by `Behavior` when it comes to adding steps is `AddStep(IStep)`.
+Internally, DrillSergeant associates each step with a verb.  The core library does not assign any specific meaning to them however.  They are largely only used for reporting and handler lookups.  In fact, the only API calls exposed directly by `Behavior` when it comes to adding steps are `AddStep(IStep)` and `Background(Behavior)`.
 
-In order to more closely align with Gherkin syntax a number of `Behavior` extensions can be found in the `DrillSergeant.GWT` namespace.  These extension methods allow the developer to chain `Given()`, `When()`, and `Then()` calls in the behavior and should be used instead of calling `AddStep()` directly.
+To make things easier, there is the static class `StepBuilder` that can be used to add steps to the current behavior.  This class contains a number of overrides that let you set the verb, name, and optionally function handler so that regular functions can be registered as a behavior.
 
-Because DrillSergeant has no opinion on the verbs themselves it is possible to create steps with an entirely different set of verbs (e.g. Arrange/Act/Assert aka AAA).  It is also possible to mix different verbs within a single behavior.  For example:
+In order to more closely align with Gherkin syntax a number of `Behavior`, DrillSergeant provides two static classes that implement common verbs for Given/When/Then and Arrange/ActAssert.  They are located in the `GWT` and `AAA` classes respectively.  Behind the scenes the methods in these class call `StepBuilder`.  It is preferred to use these methods instead of adding steps directly to the behavior.
+
+DrillSergeant has no opinion on the verbs themselves.  Therefore new verb sets can easily be added.  It is also possible to mix different verbs within a single behavior.  For example:
 
 ```CSharp
-BehaviorBuilder.Current
-    .Given("Step1", () => {})
-    .AddStep(new MyCustomStep())
-    .Assert("Assertion Step", () => {});
+Given("Step1", () => {})
+StepBuilder.AddStep("MyVerb", new MyCustomStep());
+Assert("Assertion Step", () => {});
 ```
 
 # Handler Resolution
 
-When executing an individual step, DrillSergeant needs to determine which method within the instance to invoke.  This is done by scanning it for all methods named after the verb (optional `Async`) and picking the match with the most parameters with `async` being preferred.  For example:
+When executing an individual step, DrillSergeant needs to determine which method within the instance to invoke.  This is done by scanning it for all methods named after the verb (optional `Async`) and picking the match without any parameters with `async` being preferred.  For example:
 
 ```CSharp
 public class MyGivenStep : GivenStep
@@ -33,31 +34,17 @@ public class MyGivenStep : GivenStep
     {
     }
 
-    // Loses -- Less parameters than the next two overloads.
-    public void Given(dynamic context)
-    {
-    }
-
-    // Loses -- Most parameters but async takes precedence.
-    public void Given(dynamic context, dynamic input)
-    {
-    }
-
-    // Wins -- Most parameters AND is async.
-    public Task GivenAsync(dynamic context, dynamic input)
+    // Wins -- is async.
+    public Task GivenAsync()
     {
         return Task.TaskCompleted;
     }
 }
 ```
 
-If DrillSergeant is unable to find any handlers matching the verb it will throw a `MissingVerbException`.  If it can't pick between two or more handlers it will throw an `AmbiguousVerbException`.
+If DrillSergeant is unable to find any handlers matching the verb it will throw a `MissingVerbHandlerException`.  If it finds a handler with parameters it will throw an `AmbiguousVerbHandlerException`.
 
 # Custom Verbs
-
-DrillSergeant has two verb collections built-in:
-* Given/When/Then/And/But (`DrillSergeant.GWT`)
-* Arrange/Act/Assert (`DrillSergeant.AAA`)
 
 To create a custom verb, derive a class from either `VerbStep` or `LambdaStep` and pass the desired verb into the constructor.
 
